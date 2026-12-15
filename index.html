@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Hukum Ohm & Status Beban</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 440px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #1e293b;
+      font-size: 20px;
+      text-align: center;
+    }
+    p.subtitle {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #334155;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    .hasil-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: none;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .aman { background-color: #dcfce7; color: #166534; }
+    .waspada { background-color: #fef9c3; color: #854d0e; }
+    .bahaya { background-color: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Kalkulator Hukum Ohm & Beban</h2>
+    <p class="subtitle">Praktikum Dasar Elektronika — Cek Arus, Daya & Keamanan</p>
+
+    <label for="tegangan">Tegangan Sumber (Volt / V):</label>
+    <input type="number" id="tegangan" placeholder="Contoh: 12" step="any">
+
+    <label for="hambatan">Hambatan Beban (Ohm / Ω):</label>
+    <input type="number" id="hambatan" placeholder="Contoh: 100" step="any">
+
+    <label for="batasArus">Batas Arus Maksimal Komponen (Ampere / A):</label>
+    <input type="number" id="batasArus" placeholder="Contoh: 0.5" step="any">
+
+    <button onclick="hitungRangkaian()">Hitung & Cek Status Beban</button>
+
+    <div class="hasil-box" id="kotakHasil">
+      <div><strong>Arus Listrik (I):</strong> <span id="outArus"></span> A</div>
+      <div><strong>Daya Listrik (P):</strong> <span id="outDaya"></span> Watt</div>
+      <div><strong>Status Beban:</strong> <br><span id="outStatus" class="status-badge"></span></div>
+      <p id="outSaran" style="font-size: 13px; color: #475569; margin-bottom: 0;"></p>
+    </div>
+  </div>
+
+  <!-- BAGIAN LOGIKA UTAMA JAVASCRIPT -->
+  <script>
+    function hitungRangkaian() {
+      // 1. INPUT: Mengambil nilai dari form dan mengubahnya menjadi angka desimal
+      let v = parseFloat(document.getElementById("tegangan").value);
+      let r = parseFloat(document.getElementById("hambatan").value);
+      let iMax = parseFloat(document.getElementById("batasArus").value);
+
+      // Validasi agar tidak kosong atau dibagi nol (mirip cek angka2 != 0 di Python kamu)
+      if (isNaN(v) || isNaN(r) || isNaN(iMax) || v <= 0 || r <= 0 || iMax <= 0) {
+        alert("Masukkan semua angka dengan benar dan lebih besar dari 0!");
+        return;
+      }
+
+      // 2. PROSES / RUMUS: Menghitung Arus (I = V / R) dan Daya (P = V * I)
+      let arus = v / r;
+      let daya = v * arus;
+
+      // 3. PERCABANGAN (IF - ELSE IF - ELSE): Menentukan status keamanan rangkaian
+      let statusTeks = "";
+      let kelasWarna = "";
+      let saranTeks = "";
+
+      if (arus > iMax) {
+        statusTeks = "BEBAN BERLEBIH (OVERLOAD)";
+        kelasWarna = "status-badge bahaya";
+        saranTeks = "Arus melebihi batas maksimal! Komponen berisiko panas atau rusak.";
+      } else if (arus >= 0.8 * iMax) {
+        statusTeks = "MENDEKATI BATAS (WASPADA)";
+        kelasWarna = "status-badge waspada";
+        saranTeks = "Arus sudah mencapai >= 80% batas maksimal. Gunakan pendingin atau perbesar hambatan.";
+      } else {
+        statusTeks = "AMAN (NORMAL)";
+        kelasWarna = "status-badge aman";
+        saranTeks = "Rangkaian bekerja di bawah 80% batas arus maksimal.";
+      }
+
+      // 4. OUTPUT: Menampilkan hasil ke halaman web
+      document.getElementById("outArus").innerText = arus.toFixed(3);
+      document.getElementById("outDaya").innerText = daya.toFixed(2);
+      
+      let elemenStatus = document.getElementById("outStatus");
+      elemenStatus.innerText = statusTeks;
+      elemenStatus.className = kelasWarna;
+
+      document.getElementById("outSaran").innerText = saranTeks;
+      document.getElementById("kotakHasil").style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
